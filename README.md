@@ -1,113 +1,170 @@
-Self-Recovering Network Infrastructure Using Automated Router Diagnosis
-Author
+# Self-Recovering Network Infrastructure
+### Automated Router Diagnosis and Recovery System
 
-Name: Anshu Jamare
-Email: anshujamare10@gmail.com
+<p align="center">
+  <img src="https://img.shields.io/badge/ESP32-Microcontroller-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Raspberry%20Pi-Pico-green?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/MicroPython-Firmware-yellow?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/IoT-ThingSpeak-orange?style=for-the-badge" />
+</p>
 
-Overview
+## Overview
 
-This project implements a self-recovering embedded network infrastructure that automatically detects internet connectivity failures and restores network access by rebooting the router without human intervention.
+Self-Recovering Network Infrastructure is an embedded IoT-based system designed to automatically detect internet connectivity failures and restore network access by restarting the router without human intervention.
 
-The system continuously monitors network health using multiple verification targets and performs a controlled power-cycle of the router when a genuine failure is detected. The design focuses on reliability, determinism, and commercial feasibility, avoiding OS-dependent solutions.
+The system uses an **ESP32** for continuous network monitoring and a **Raspberry Pi Pico** for relay-based router power control.
 
-Problem Statement
+When a genuine connectivity failure is detected, the system initiates a controlled router restart. A mutual watchdog mechanism between both microcontrollers improves system reliability by allowing either controller to recover the other in case of a hardware or firmware hang.
 
-Manual router reboots are a common solution to network failures but are:
+The system also integrates with the ThingSpeak cloud platform to record network failure events and router restart attempts.
 
-Time-consuming
+## Key Features
 
-Unreliable during unattended hours
+- **Automatic Network Monitoring:** Continuously checks internet connectivity using multiple verification targets.
+- **Intelligent Failure Detection:** Uses multiple connectivity checks to reduce false-positive failure detection.
+- **Automatic Router Recovery:** Triggers a relay to power-cycle the router when a genuine failure is detected.
+- **Mutual Watchdog Mechanism:** ESP32 and Raspberry Pi Pico can independently reset each other.
+- **Cloud Monitoring:** Logs failure events and restart attempts through ThingSpeak.
+- **Custom PCB:** Integrates the controllers, power circuitry and relay into a compact hardware design.
+- **Plug-and-Play Design:** Stage II introduces an enclosure and barrel-jack connections without requiring the router adapter cable to be cut.
 
-Dependent on human intervention
+## System Architecture
 
-Software or OS-based solutions introduce additional failure points such as crashes, long boot times, or corruption. This project addresses these issues using a hardware-centric, embedded approach.
+The system follows a dual-microcontroller architecture.
 
-System Architecture
+| Component | Responsibility |
+|---|---|
+| ESP32 | Internet monitoring, connectivity diagnosis and cloud communication |
+| Raspberry Pi Pico | Relay control and router power cycling |
+| UART | Communication between both microcontrollers |
+| Mutual Watchdog | Recovery when either controller becomes unresponsive |
+| Relay Module | Controls router power supply |
+| ThingSpeak | Cloud-based monitoring and event logging |
 
-The system uses a dual-controller architecture:
+### System Workflow
 
-ESP32
+1. **Initialization:** Both microcontrollers start and initialize their respective hardware.
+2. **Network Monitoring:** ESP32 continuously checks internet connectivity.
+3. **Failure Detection:** Multiple verification checks are performed to identify genuine connectivity failures.
+4. **Recovery:** ESP32 communicates with the Raspberry Pi Pico through UART.
+5. **Router Restart:** Pico activates the relay to power-cycle the router.
+6. **Cloud Logging:** Failure events and restart attempts are recorded on ThingSpeak.
+7. **System Restoration:** Network monitoring resumes after the recovery process.
 
-Continuously monitors network connectivity
+## Hardware Components
 
-Performs multi-target ping checks to global DNS servers and local gateway
+| Component | Purpose |
+|---|---|
+| ESP32 | Primary network monitoring controller |
+| Raspberry Pi Pico (RP2040) | Relay and recovery controller |
+| Relay Module | Router power control |
+| RECOM R78K5.0-2.0 | Regulated 5V power supply |
+| Custom PCB | Hardware integration |
+| LEDs | System and relay status indication |
+| PC817 Optocoupler | Electrical isolation |
 
-Determines genuine network failure conditions
+## Hardware Implementation
 
-Raspberry Pi Pico
+The project was developed in two stages.
 
-Handles deterministic relay control
+### Stage I - Initial Prototype
 
-Executes safe router power-cycle logic
+- Breadboard-based implementation.
+- Manual integration with the router power adapter.
+- Basic network failure detection.
+- Serial monitor-based debugging.
+- Initial relay-based router recovery.
 
-Provides acknowledgement feedback to the ESP32
+### Stage II - Improved Hardware Design
 
-Relay Module (Opto-isolated)
+- Custom PCB development.
+- Dual-controller mutual watchdog mechanism.
+- ThingSpeak cloud dashboard integration.
+- Integrated power regulation using RECOM converter.
+- Fuse-based protection.
+- Enclosure design for a compact implementation.
+- Plug-and-play router power connections.
 
-Safely switches the router power line
+### Stage I vs Stage II
 
-LM2596 Buck Converter
+| Feature | Stage I | Stage II |
+|---|---|---|
+| Hardware | Breadboard | Custom PCB |
+| Controller Recovery | Limited | Mutual Watchdog |
+| Monitoring | Serial Monitor | ThingSpeak Dashboard |
+| Power Regulation | Adjustable Buck Converter | Fixed 5V RECOM |
+| Router Connection | Modified Adapter Cable | Plug-and-Play |
+| Protection | Basic | Added Fuse |
+| Enclosure | Not Available | Designed Enclosure |
 
-Enables a single-plug power solution by deriving stable 5V from the router’s supply
+## Cloud Monitoring - ThingSpeak
 
-Key Features
+ThingSpeak is integrated to monitor system activity and record recovery events.
 
-Automated detection of network failures
+The dashboard provides:
 
-Multi-target ping verification to avoid false positives
+- Router restart count.
+- Action timeline.
+- System activity status.
+- Failure and recovery event monitoring.
 
-Hardware-based router reboot using relay isolation
+## PCB and Hardware Design
 
-Controller-to-controller acknowledgement (ACK) mechanism
+The second-stage implementation includes a custom PCB integrating the ESP32, Raspberry Pi Pico, relay module, power regulation and protection circuitry.
 
-Single-plug power architecture suitable for commercial deployment
+The enclosure was designed to provide a compact and organized hardware assembly.
 
-LED-based visual system status indicators
+## Patent Application
 
-Working Principle
+**Title:** A System for Detecting and Resolving Router Failures Within a Network
 
-The ESP32 continuously checks network connectivity using multiple endpoints.
+**Application Number:** 202621023217
 
-A failure is confirmed only if all ping targets fail consecutively.
+**Application Type:** Ordinary Application
 
-The ESP32 sends a reboot command to the Raspberry Pi Pico.
+**Filing Date:** 26 February 2026
 
-The Pico activates the relay to safely power-cycle the router.
+**Status:** Patent application filed.
 
-After a fixed delay, the router is powered back on.
+## Project Documentation
 
-Normal monitoring resumes automatically.
+The following documents provide additional technical information:
 
-Applications
+- **Project Report:** `Report.pdf`
+- **Project Presentation:** `Powerpoint_Presentation.pptx`
 
-Home and office network uptime improvement
+## Future Scope
 
-ISP-independent router recovery systems
+- Multi-router monitoring and recovery.
+- Bluetooth-based mobile monitoring dashboard.
+- SMS and email notifications.
+- Improved surge protection.
+- Expanded network diagnostics.
 
-Remote or unattended network installations
+## Technologies Used
 
-Industrial and commercial networking environments
+- Embedded Systems
+- ESP32
+- Raspberry Pi Pico (RP2040)
+- MicroPython
+- UART Communication
+- IoT
+- ThingSpeak Cloud
+- PCB Design
+- Relay-Based Automation
 
-Repository Contents
+---
 
-blink.ino – Embedded control and logic implementation
+**Project:** Self-Recovering Network Infrastructure
 
-requirements.txt – Supporting dependencies
+**Department:** Electronics and Communication Engineering
 
-Report.pdf – Detailed project documentation
+**Institution:** Shri Ramdeobaba College of Engineering and Management, Nagpur
 
-PowerPoint_Presentation.pdf – Project presentation
+**Project Team:**
+- Advait Jog
+- Aditya Suryawanshi
+- Anshu Jamare
+- Shivansh Jais
 
-README.md – Project overview
-
-License
-
-This project is licensed under the MIT License.
-
-You are free to use, modify, and distribute this project with proper attribution to the author.
-
-Contact
-
-For questions, collaboration, or clarification:
-Anshu Jamare
-📧 anshujamare10@gmail.com
+**Project Guide:** Dr. P. R. Selokar
